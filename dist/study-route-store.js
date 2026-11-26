@@ -139,7 +139,7 @@
 
   function normalize(route,byId) {
     const record = {...createRoute(),...clone(route)};
-    record.stop_ids = [...new Set((Array.isArray(route.stop_ids)?route.stop_ids:[]).filter(id=>typeof id==='string'))];
+    record.stop_ids = [...new Set((Array.isArray(route.stop_ids)?route.stop_ids:[]).filter(id=>typeof id==='string').map(id=>window.HeritageRecords?.resolveId(id)||id))];
     record.stop_order = [...record.stop_ids];
     record.route_name = String(record.route_name||'未命名路线');
     record.route_description = String(record.route_description||'');

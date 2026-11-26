@@ -1,0 +1,69 @@
+/* The current province stays enlarged; hover and keyboard focus preview a region. */
+:is(.museum-header .museum-nav, .ex-header nav) {
+  --province-nav-base: 14px;
+  --province-nav-active: 22px;
+  --province-nav-size: 40px;
+  --province-nav-gap: 7px;
+}
+:is(.museum-header .museum-nav, .ex-header nav) a[data-province-nav] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--province-nav-base);
+  white-space: nowrap;
+  transition: font-size 180ms ease, color 180ms ease;
+}
+:is(.museum-header .museum-nav, .ex-header nav) a[data-province-nav]::before {
+  content: '';
+  order: 1;
+  display: block;
+  flex: 0 0 auto;
+  width: 0;
+  height: var(--province-nav-size);
+  margin-left: 0;
+  opacity: 0;
+  background: var(--province-nav-outline) center / contain no-repeat;
+  filter: drop-shadow(0 0 3px #EBD4AB66);
+  pointer-events: none;
+  transition: width 180ms ease, margin-left 180ms ease, opacity 180ms ease;
+}
+:is(.museum-header .museum-nav, .ex-header nav) a[data-province-nav]:is(.active, :hover, :focus-visible) {
+  color: #FFE7AD;
+  font-size: var(--province-nav-active);
+}
+:is(.museum-header .museum-nav, .ex-header nav) a[data-province-nav]:is(.active, :hover, :focus-visible)::before {
+  width: var(--province-nav-size);
+  margin-left: var(--province-nav-gap);
+  opacity: 1;
+}
+:is(.museum-header .museum-nav, .ex-header nav):has(a[data-province-nav]:is(:hover, :focus-visible)) a[data-province-nav].active:not(:hover):not(:focus-visible) {
+  font-size: var(--province-nav-base);
+}
+:is(.museum-header .museum-nav, .ex-header nav):has(a[data-province-nav]:is(:hover, :focus-visible)) a[data-province-nav].active:not(:hover):not(:focus-visible)::before {
+  width: 0;
+  margin-left: 0;
+  opacity: 0;
+}
+[data-province-nav="heilongjiang"] { --province-nav-outline: url(assets/nav-heilongjiang-outline.svg); }
+[data-province-nav="jilin"] { --province-nav-outline: url(assets/nav-jilin-outline.svg); }
+[data-province-nav="liaoning"] { --province-nav-outline: url(assets/nav-liaoning-outline.svg); }
+[data-province-nav="neimenggu"] { --province-nav-outline: url(assets/nav-neimenggu-outline.svg); }
+@media (max-width: 1200px) {
+  :is(.museum-header .museum-nav, .ex-header nav) {
+    --province-nav-base: 12px;
+    --province-nav-active: 18px;
+    --province-nav-size: 32px;
+    --province-nav-gap: 5px;
+  }
+}
+@media (max-width: 700px) {
+  :is(.museum-header .museum-nav, .ex-header nav) {
+    --province-nav-active: 16px;
+    --province-nav-size: 26px;
+    --province-nav-gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.museum-header .museum-nav, .ex-header nav) a[data-province-nav],
+  :is(.museum-header .museum-nav, .ex-header nav) a[data-province-nav]::before { transition: none; }
+}

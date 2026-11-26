@@ -36,7 +36,7 @@ class ProvinceStatistics {
     this.firstRender = false;
     document.getElementById('statsLocationCount').textContent = `已关联坐标 ${located} 条 · 精确坐标待补 ${records.length - located} 条`;
     document.getElementById('statsSourceNote').textContent = `来源记录口径 · 本省区完整台账 ${this.store.records.length} 条`;
-    const cities = this.store.database.cities.features.map(feature => ({name: feature.properties.name, count: records.filter(record => record.city === feature.properties.name).length})).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh-CN'));
+    const cities = this.store.database.cities.features.filter(feature => this.store.records.some(record => record.city === feature.properties.name)).map(feature => ({name: feature.properties.name, count: records.filter(record => record.city === feature.properties.name).length})).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh-CN'));
     const max = Math.max(1, ...cities.map(city => city.count));
     const shown = this.showAll ? cities : cities.slice(0, 6);
     const bars = document.getElementById('cityBars'); bars.replaceChildren();

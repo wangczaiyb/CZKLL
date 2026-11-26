@@ -1,5 +1,5 @@
 (() => {
-  const id=new URLSearchParams(location.search).get('id');
+  const id=HeritageRecords.resolveId(new URLSearchParams(location.search).get('id'));
   const original=ATLAS.records.find(record=>record.id===id);
   const record=original ? HeritageRecords.apply({...original,...(window.COORDINATE_REGISTRY?.[id]||{})}) : null;
   const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));

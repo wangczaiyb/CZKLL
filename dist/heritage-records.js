@@ -1,5 +1,8 @@
 /* All entry points read the same reviewed overlay while retaining source fields. */
 window.HeritageRecords = {
+  resolveId(id) {
+    return window.HERITAGE_ENTITIES?.record_aliases?.[id] || window.ATLAS?.recordAliases?.[id] || id;
+  },
   apply(source) {
     const record = window.HeritageImages?.apply(source) || {...source};
     record.siteId = window.HERITAGE_ENTITIES?.bindings[record.id] || record.id;

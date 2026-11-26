@@ -14,3 +14,11 @@ __pycache__/
 /.codex/
 .DS_Store
 Thumbs.db
+# Generated standalone deliverables; deployment sources live in dist/.
+/重走抗联路-交互地图.html
+/heilongjiang.html
+/jilin.html
+/liaoning.html
+/neimenggu.html
+/heritage.html
+/*-classic.html

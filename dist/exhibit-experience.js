@@ -19,7 +19,7 @@ class ExhibitExperience {
       this.renderFeatured(); this.updatePhotoMarkers(); this.drawConnections();
     });
     document.getElementById('mappingInfo').addEventListener('click', () => {
-      actions.dialog('<h2>展示类别映射</h2><p>原始类别保持原值。图例和统计采用以下映射，复合或含混类型保留为其他。</p>' + EXHIBIT_DESIGN.categories.map(category => `<section class="detail-section"><h3>${category.name}</h3><p>${Object.entries(EXHIBIT_DESIGN.kindMap).filter(([, id]) => id === category.id).map(([kind]) => kind).join('、')}</p></section>`).join(''));
+      actions.dialog('<h2>终稿分类口径</h2><p>按终稿统计表分为遗址遗迹、烈士陵园、展馆场馆、纪念设施和其它五类，原始类别保持原值。遗址、密营、根据地优先归入遗址遗迹；旧址、故居、旧居和研学基地等归入其它。</p>' + EXHIBIT_DESIGN.categories.map(category => `<section class="detail-section"><h3>${category.name}</h3><p>${Object.entries(EXHIBIT_DESIGN.kindMap).filter(([, id]) => id === category.id).map(([kind]) => kind).join('、') || '本省区无此类记录'}</p></section>`).join(''));
     });
     document.getElementById('statsReset').addEventListener('click', () => actions.reset());
     document.getElementById('digitalToggle').addEventListener('click', () => {
@@ -45,20 +45,21 @@ class ExhibitExperience {
     this.lastSignature = signature;
     this.statistics.render(records);
     const legend = document.getElementById('categoryLegend'); legend.replaceChildren();
-    const allCategories = records;
+    const allCategories = this.store.matching({ignoreCategory: true});
     for (const category of EXHIBIT_DESIGN.categories) {
       const button = document.createElement('button'); button.style.setProperty('--category', category.color);
       button.dataset.category = category.id; button.classList.toggle('active', this.store.filters.category === category.id);
       button.setAttribute('aria-pressed', this.store.filters.category === category.id);
-      const icon = document.createElement('i'); icon.textContent = category.symbol;
+      const icon = document.createElement('i'); icon.setAttribute('aria-hidden', 'true');
       const title = document.createElement('span'); title.textContent = category.name;
       const count = document.createElement('b'); count.textContent = allCategories.filter(record => record.displayCategory === category.id).length;
       button.append(icon, title, count); button.addEventListener('click', () => this.actions.category(category.id)); legend.append(button);
     }
     const cities = document.getElementById('cityIndex'); cities.replaceChildren();
     const cityRows = records;
-    document.getElementById('cityIndexCount').textContent = `${this.store.database.cities.features.length} 个地市`;
-    for (const feature of this.store.database.cities.features) {
+    const recordedCities = this.store.database.cities.features.filter(feature => this.store.records.some(record => record.city === feature.properties.name));
+    document.getElementById('cityIndexCount').textContent = `${recordedCities.length} 个收录地市`;
+    for (const feature of recordedCities) {
       const name = feature.properties.name;
       const button = document.createElement('button'); button.dataset.city = name;
       button.classList.toggle('active', this.store.filters.city === name);

@@ -122,7 +122,8 @@ def main():
             point,basis = administrative_point(county)
             if point:
                 location.update(coordinates=point,grade='区县级',basis=basis+'，用于区县范围研学参考',source='https://datav.aliyun.com/portal/school/atlas/area_selector')
-    assert len(rows)==991 and len({record['id'] for record in rows})==991
+    atlas = script_data(DIST/'data.js', 'window.ATLAS=')
+    assert len(rows) == len(atlas['records']) and {record['id'] for record in rows} == {record['id'] for record in atlas['records']}
     payload = {'version':1,'records':rows,'boundaries':{'type':'FeatureCollection','features':boundaries},
                'metadata':{'sourceRecordCount':len(rows),'availableCount':sum(bool(row['routeLocation']['coordinates']) for row in rows),
                            'grades':dict(Counter(row['routeLocation']['grade'] for row in rows)),

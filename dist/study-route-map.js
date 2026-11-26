@@ -35,9 +35,14 @@ window.StudyRouteMap = class StudyRouteMap {
     map.addSource('study-library',{type:'geojson',data:empty,cluster:true,clusterRadius:38,clusterMaxZoom:12});
     map.addLayer({id:'study-library-clusters',type:'circle',source:'study-library',filter:['has','point_count'],paint:{'circle-color':'#39322F','circle-radius':['step',['get','point_count'],16,20,21,100,26],'circle-stroke-color':'#B99A65','circle-stroke-width':1.5}});
     map.addLayer({id:'study-library-counts',type:'symbol',source:'study-library',filter:['has','point_count'],layout:{'text-field':['get','point_count_abbreviated'],'text-font':['Noto Sans Regular'],'text-size':12},paint:{'text-color':'#E4D8C5'}});
-    map.addLayer({id:'study-library-points',type:'circle',source:'study-library',filter:['!',['has','point_count']],paint:{'circle-radius':['case',['get','selected'],7,4],'circle-color':['match',['get','grade'],'村屯级','#D4B16F','乡镇级','#C2AE87','#A08E70'],'circle-stroke-color':'#E4D8C5','circle-stroke-width':1,'circle-opacity':.8}});
+    map.addLayer({id:'study-library-points',type:'circle',source:'study-library',filter:['all',['!',['has','point_count']],['!=',['get','selected'],true]],paint:{'circle-radius':4,'circle-color':['match',['get','grade'],'村屯级','#D4B16F','乡镇级','#C2AE87','#A08E70'],'circle-stroke-color':'#E4D8C5','circle-stroke-width':1,'circle-opacity':.8}});
     map.addSource('study-selected',{type:'geojson',data:empty});
-    map.addLayer({id:'study-selected',type:'circle',source:'study-selected',paint:{'circle-radius':7,'circle-color':'#c5a05d','circle-stroke-width':2,'circle-stroke-color':'#ffdda0','circle-opacity':.85}});
+    const star=document.createElement('canvas');star.width=80;star.height=80;
+    const context=star.getContext('2d');context.beginPath();
+    for(let index=0;index<10;index++){const angle=-Math.PI/2+index*Math.PI/5,radius=index%2?16:36,x=40+Math.cos(angle)*radius,y=40+Math.sin(angle)*radius;if(index)context.lineTo(x,y);else context.moveTo(x,y);}
+    context.closePath();context.fillStyle='#c63832';context.fill();context.strokeStyle='#ead8b2';context.lineWidth=2.4;context.lineJoin='round';context.stroke();
+    map.addImage('study-route-star',context.getImageData(0,0,80,80),{pixelRatio:2});
+    map.addLayer({id:'study-selected',type:'symbol',source:'study-selected',layout:{'icon-image':'study-route-star','icon-size':.65,'icon-allow-overlap':true,'icon-ignore-placement':true}});
     this.listen('click','study-selected',event=>{if(this.claimClick(event)){const group=this.selectedGroups().find(item=>item.key===event.features[0].properties.key);if(group)this.chooseGroup(group);}});
     map.addSource('study-route-lines',{type:'geojson',data:empty,lineMetrics:true});
     map.addLayer({id:'study-route-glow',type:'line',source:'study-route-lines',paint:{'line-color':['case',['get','active'],'#D4B16F','#9A835D'],'line-width':['case',['get','active'],6,3],'line-blur':3,'line-opacity':.18}});
@@ -150,13 +155,14 @@ window.StudyRouteMap = class StudyRouteMap {
       current.add(group.key);
       let marker=this.markers.get(group.key);
       if(!marker){
-        const button=document.createElement('button');button.className='ex-pin study-route-pin';button.style.setProperty('--category-color','#B99A65');
+        const button=document.createElement('button');button.className='ex-pin study-route-pin';
         button.innerHTML='<b></b>';
         button.addEventListener('click',event=>{event.stopPropagation();this.actions.pause();const live=this.selectedGroups().find(item=>item.key===group.key);if(live)this.chooseGroup(live);});
         marker=new maplibregl.Marker({element:button,anchor:'center'}).setLngLat(group.coordinates).addTo(this.map);this.markers.set(group.key,marker);
       }
       const button=marker.getElement();
       button.querySelector('b').textContent=group.orders.length>1?group.orders[0]+'+':group.orders[0];
+      button.dataset.digits=String(button.querySelector('b').textContent.length);
       button.title=group.records.map((record,index)=>`${group.orders[index]}. ${record.name} · ${record.routeLocation.grade}`).join('\n');
       button.setAttribute('aria-label',button.title);
       button.classList.toggle('start',group.orders.includes(1));button.classList.toggle('end',group.orders.includes(this.route.stop_ids.length));
@@ -223,10 +229,13 @@ window.StudyRouteMap = class StudyRouteMap {
     const ordinary=this.flatGroups[2];ordinary.replaceChildren();
     const add=(container,group,selected=false)=>{
       const wrapper=document.createElementNS(svg.namespaceURI,'g');wrapper.dataset.flatPoint=group.records[0].id;wrapper.setAttribute('role','button');wrapper.setAttribute('tabindex','0');wrapper.style.cursor='pointer';
-      const projected=group.projected||this.engine.project(group.coordinates),radius=(selected?12:6)/scale;
-      const circle=document.createElementNS(svg.namespaceURI,'circle');circle.setAttribute('cx',projected[0]);circle.setAttribute('cy',projected[1]);circle.setAttribute('r',radius);circle.setAttribute('fill',selected?'#c4a05c':({村屯级:'#d9bb77',乡镇级:'#63c8c5',区县级:'#6e99c6'}[group.records[0].routeLocation.grade]));circle.setAttribute('stroke',group.records.some(record=>record.id===this.selectedId)?'#ffffff':'#e3cb97');circle.setAttribute('stroke-width',selected?'2':'1');circle.setAttribute('vector-effect','non-scaling-stroke');
-      const title=document.createElementNS(svg.namespaceURI,'title');title.textContent=group.records.map(record=>record.name+' · '+record.routeLocation.grade).join('\n');wrapper.append(circle,title);
-      if(selected||group.records.length>1){const text=document.createElementNS(svg.namespaceURI,'text');text.setAttribute('x',projected[0]);text.setAttribute('y',projected[1]+4/scale);text.setAttribute('text-anchor','middle');text.setAttribute('font-size',11/scale);text.setAttribute('fill','#fff2d2');text.textContent=selected?(group.orders.length>1?group.orders[0]+'+':group.orders[0]):group.records.length;wrapper.append(text);}
+      const projected=group.projected||this.engine.project(group.coordinates),radius=(selected?18:6)/scale;
+      const shape=document.createElementNS(svg.namespaceURI,selected?'polygon':'circle');
+      if(selected){shape.setAttribute('points',Array.from({length:10},(_,index)=>{const angle=-Math.PI/2+index*Math.PI/5,length=index%2?radius*.44:radius;return[projected[0]+Math.cos(angle)*length,projected[1]+Math.sin(angle)*length].join(',');}).join(' '));}
+      else{shape.setAttribute('cx',projected[0]);shape.setAttribute('cy',projected[1]);shape.setAttribute('r',radius);}
+      shape.setAttribute('fill',selected?'#c63832':({村屯级:'#d9bb77',乡镇级:'#63c8c5',区县级:'#6e99c6'}[group.records[0].routeLocation.grade]));shape.setAttribute('stroke',group.records.some(record=>record.id===this.selectedId)?'#ffffff':'#ead8b2');shape.setAttribute('stroke-width',selected?'1.2':'1');shape.setAttribute('stroke-linejoin','round');shape.setAttribute('vector-effect','non-scaling-stroke');
+      const title=document.createElementNS(svg.namespaceURI,'title');title.textContent=group.records.map(record=>record.name+' · '+record.routeLocation.grade).join('\n');wrapper.append(shape,title);
+      if(selected||group.records.length>1){const text=document.createElementNS(svg.namespaceURI,'text');text.setAttribute('x',projected[0]);text.setAttribute('y',projected[1]+4/scale);text.setAttribute('text-anchor','middle');text.setAttribute('font-size',11/scale);text.setAttribute('font-weight','700');text.setAttribute('fill','#fff4de');text.textContent=selected?(group.orders.length>1?group.orders[0]+'+':group.orders[0]):group.records.length;wrapper.append(text);}
       const select=event=>{event.stopPropagation();this.actions.pause();this.chooseGroup(group);};wrapper.addEventListener('click',select);wrapper.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();select(event);}});container.append(wrapper);
     };
     candidates.forEach(group=>add(ordinary,group));
@@ -289,6 +298,7 @@ window.StudyRouteMap = class StudyRouteMap {
       for(const [event,layer,callback] of this.handlers){if(layer)this.map.off(event,layer,callback);else this.map.off(event,callback);}
       for(const id of ['study-route-flow','study-route-schematic','study-route-roads','study-route-glow','study-selected','study-library-points','study-library-counts','study-library-clusters','study-boundaries'])if(this.map.getLayer(id))this.map.removeLayer(id);
       for(const id of ['study-route-lines','study-selected','study-library','study-boundaries'])if(this.map.getSource(id))this.map.removeSource(id);
+      if(this.map.hasImage('study-route-star'))this.map.removeImage('study-route-star');
       for(const id of ['heritage-clusters','heritage-counts','context-points'])if(this.map.getLayer(id))this.map.setLayoutProperty(id,'visibility','visible');
       for(const marker of [...this.engine.markers.values(),...this.engine.clusterMarkers.values()])marker.getElement().hidden=false;
       this.engine.updateMarkers();this.engine.updateMessage();

@@ -213,7 +213,7 @@
   }
 
   for (const [element, key] of [['exKind', 'kind'], ['exCity', 'city']]) {
-    const values = (key === 'city' ? EXHIBIT_DB.cities.features.map(feature => feature.properties.name) : [...new Set(store.records.map(record => record[key]))]).sort((a, b) => a.localeCompare(b, 'zh-CN'));
+    const values = [...new Set(store.records.map(record => record[key]))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
     $(element).insertAdjacentHTML('beforeend', values.map(value => `<option value="${escape(value)}">${escape(value)}</option>`).join(''));
   }
   let searchTimer;
@@ -348,22 +348,10 @@
   ];
   $('timelineEvents').innerHTML = events.map(([year, title, term]) => `<button data-event-query="${term}" aria-label="检索${title}关联档案"><b>${year}</b><span>${title}</span></button>`).join('');
   document.querySelectorAll('[data-event-query]').forEach(button => button.addEventListener('click', () => search(button.dataset.eventQuery)));
-  $('headingData').textContent = `${store.records.length} 条来源记录 · ${region.cityCount} 个地市 · ${store.records.filter(isLocated).length} 条可显示公开参考位置`;
   const locatedCount = store.records.filter(isLocated).length;
   const vrCount = new Set(store.records.filter(record => record.vrUrl).map(record => record.vrUrl)).size;
   const statistics = [[store.records.length, '台账记录', '含两份表格重复收录'], [locatedCount, '已关联公开坐标', `对应 ${region.uniqueLocatedCount} 处设施`], [region.pendingCount, '遗址坐标待补', '点击可看所列行政范围'], [region.conflictCount, '已标资料差异', `${vrCount} 个关联VR入口`]];
   $('exStatistics').innerHTML = statistics.map(([value, name, note]) => `<div><span>${name}</span><strong data-final="${value}">${value}</strong><small>${note}</small></div>`).join('');
-
-  // Derive the decorative province silhouette directly from the geographic boundary.
-  const shape = EXHIBIT_DB.province.features[0].geometry;
-  const polygons = shape.type === 'MultiPolygon' ? shape.coordinates : [shape.coordinates];
-  const points = polygons.flat(2);
-  const minX = Math.min(...points.map(point => point[0]));
-  const maxX = Math.max(...points.map(point => point[0]));
-  const minY = Math.min(...points.map(point => point[1]));
-  const maxY = Math.max(...points.map(point => point[1]));
-  const path = polygons.map(polygon => polygon.map(ring => ring.map((point, index) => `${index ? 'L' : 'M'}${((point[0] - minX) / (maxX - minX) * 50 + 2).toFixed(2)},${(53 - (point[1] - minY) / (maxY - minY) * 50).toFixed(2)}`).join(' ') + 'Z').join(' ')).join(' ');
-  $('provinceShape').innerHTML = `<svg viewBox="0 0 55 55" aria-hidden="true"><path d="${path}"></path></svg>`;
 
   let exhibitMap;
   function switchMap(mode) {
@@ -415,8 +403,7 @@
   }
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && window.gsap) {
     const timeline = gsap.timeline();
-    timeline.from('.ex-heading', {opacity: 0, y: 12, duration: 0.45})
-      .from('.ex-map', {opacity: 0, y: 25, duration: 0.65}, 0.1)
+    timeline.from('.ex-map', {opacity: 0, y: 25, duration: 0.65}, 0.1)
       .from('.ex-catalog,.province-stats', {opacity: 0, x: index => index ? 20 : -20, duration: 0.5, stagger: 0.08}, 0.25)
       .from('.digital-footer', {opacity: 0, y: 12, duration: 0.4}, 0.55);
     document.querySelectorAll('[data-final]').forEach(element => {

@@ -1,4 +1,4 @@
-/* The source rows keep their identities, including entries present in both workbooks. */
+/* Existing identities survive the final inventory update; aliases preserve old links. */
 class ExhibitStore {
   constructor(database) {
     this.database = database;
@@ -12,7 +12,7 @@ class ExhibitStore {
     }));
     this.page = 1;
     this.pageSize = 20;
-    const requested = new URLSearchParams(location.search).get('site');
+    const requested = HeritageRecords.resolveId(new URLSearchParams(location.search).get('site'));
     this.selected = this.byId.has(requested) ? requested : this.records[0]?.id || null;
     this.page = Math.floor(this.records.findIndex(record => record.id === this.selected) / this.pageSize) + 1;
   }

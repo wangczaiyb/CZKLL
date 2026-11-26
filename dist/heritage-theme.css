@@ -42,12 +42,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 input, select, textarea { accent-color: var(--red); }
 
-/* The navigation carries the brand. Silk remains a quiet material detail. */
+/* Keep the silk folds visible behind the navigation and its brand. */
 .museum-header, .ex-header {
   height: 58px;
   padding: 0 24px;
   gap: 22px;
-  background: linear-gradient(#76252DEB, #76252DF2), url(assets/red-ribbon.png) center / cover;
+  background: linear-gradient(#3B0B1640, #3B0B1666), url(assets/red-ribbon.png) center 54% / cover no-repeat, #651E24;
   border-bottom: 1px solid #B99A6570;
   box-shadow: 0 3px 16px #39322F12;
   backdrop-filter: none;
@@ -142,19 +142,26 @@ input, select, textarea { accent-color: var(--red); }
 .text-button, .hot-search, .catalog-note, .catalog-pagination, .catalog-title > span,
 .city-index-section summary > span { color: var(--muted); }
 .category-legend { gap: 6px; margin-bottom: 15px; }
-.category-legend button { grid-template-columns: 21px 1fr auto; padding: 5px 4px; background: #E8DFD270; border: 1px solid #B99A6526; border-radius: 3px; }
+.category-legend button { grid-template-columns: 36px 1fr auto; gap: 4px; padding: 4px; background: #E8DFD270; border: 1px solid #B99A6526; border-radius: 3px; }
 .category-legend button:hover { border-color: var(--gold); }
-.category-legend span { font: 10px/1.4 'Microsoft YaHei', sans-serif; color: var(--ink); }
+.category-legend span { font: 10px/1.4 'Microsoft YaHei', sans-serif; color: var(--ink); white-space: nowrap; }
 .category-legend b { color: var(--muted); font-size: 10px; }
 .category-legend i {
-  background-image: none !important;
-  background-color: var(--paper-deep);
-  color: var(--category) !important;
-  border-radius: 3px;
-  font-size: 16px;
-  width: 21px;
-  height: 21px;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  color: transparent;
+  border-radius: 0;
+  font-size: 0;
+  width: 36px;
+  height: 32px;
 }
+.category-legend [data-category="site"] i { background-image: url(assets/category-site-glossy.png); }
+.category-legend [data-category="cemetery"] i { background-image: url(assets/category-cemetery-glossy.png); }
+.category-legend [data-category="museum"] i { background-image: url(assets/category-museum-glossy.png); }
+.category-legend [data-category="facility"] i { background-image: url(assets/category-facility-glossy.png); }
+.category-legend [data-category="other"] i { background-image: url(assets/category-other-glossy.png); }
 .category-legend button.active { background: var(--cinnabar); border-color: var(--gold); }
 .category-legend button.active span, .category-legend button.active b { color: var(--paper); }
 .search-box, .catalog-filters select, .map-study-note textarea, .ex-dialog input,
@@ -412,11 +419,16 @@ input::placeholder, textarea::placeholder, .museum-search input::placeholder { c
 .study-archive-location > b { color: #987746; }
 .study-archive-close { color: var(--red); }
 .study-route-pin::before, .study-route-pin::after { display: none; }
-.study-route-pin b { top: 2px; bottom: auto; left: 2px; width: 24px; height: 24px; min-width: 24px; line-height: 22px; background: #B99A65; color: #39322F; border-color: #D4B16F; }
-.study-route-pin.start b { background: #D4B16F; color: #39322F; border-radius: 50%; }
-.study-route-pin.end b { background: #8E7044; color: #F2EDE3; border-radius: 3px; }
-.study-route-pin.selected b { box-shadow: 0 0 0 3px #76252D80; }
-.study-route-pin[data-precision] b { border-color: #D4B16F; }
+.study-route-pin { width: 38px; height: 38px; }
+.study-route-pin b, .study-route-pin.start b, .study-route-pin.end b {
+  top: 0; bottom: auto; left: 0; width: 38px; height: 38px; min-width: 38px;
+  padding-top: 3px; line-height: 35px; border: 0; border-radius: 0;
+  background: url(assets/study-route-star.svg) center / contain no-repeat;
+  color: #fff4de; font-size: 11px; box-shadow: none;
+  filter: drop-shadow(0 1px 2px #32131080);
+}
+.study-route-pin.selected b { box-shadow: none; filter: drop-shadow(0 0 2px #fff4de) drop-shadow(0 1px 3px #321310a0); }
+.study-route-pin[data-digits="3"] b { font-size: 9px; }
 .candidate-evidence summary { color: #8D6636; }
 .flat-choice-panel { background: var(--paper) !important; color: var(--ink); border-color: var(--gold) !important; }
 .study-empty, .study-route-description summary, .study-name-label { color: var(--muted); }
@@ -525,7 +537,7 @@ input::placeholder, textarea::placeholder, .museum-search input::placeholder { c
   .banner-titles p { font-size: 9px; letter-spacing: .04em; }
   .ex-layout { display: flex; flex-direction: column; padding: 10px 3vw; gap: 12px; }
   .ex-map { order: 0; height: 580px; min-height: 580px; scroll-margin-top: 92px; }
-  .ex-catalog { order: 1; height: 690px; max-height: none; padding: 18px 15px; }
+  .ex-catalog { order: 1; height: 720px; max-height: none; padding: 18px 15px; }
   .province-stats { order: 2; max-height: none; }
   .archive-heading { position: static; }
   .detail-title h2 { font-size: 24px; }
@@ -554,4 +566,191 @@ input::placeholder, textarea::placeholder, .museum-search input::placeholder { c
 @media (prefers-reduced-motion: reduce) {
   .ex-detail, .ex-timeline { animation: none; }
   *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+/* Dark exhibition frame shared by the four province pages. */
+body[data-province] {
+  color-scheme: dark;
+  --paper: #0F1A30;
+  --paper-deep: #14243B;
+  --card: #172A43;
+  --ink: #E7EEF7;
+  --muted: #A7B7CB;
+  --background: #0F1A30;
+  --text: #E7EEF7;
+  --cyan: #39D8FF;
+  --line: #39D8FF2E;
+  --panel-border: #39D8FF38;
+  --shadow: 0 8px 24px #00000026;
+  --frame-blue: #39D8FF;
+  --frame-control-border: #39D8FFB3;
+  --frame-control-glow: 0 0 5px #39D8FF40, inset 0 0 6px #39D8FF0D;
+  background: #0F1A30;
+  color: var(--ink);
+}
+body[data-province] :is(.province-banner.ex-heading, .ex-catalog, .province-stats, .archive-heading) {
+  background: #0F1A30;
+}
+body[data-province] .digital-footer {
+  --muted: #E4D8C5;
+  background: linear-gradient(#3B0B1640, #3B0B1666), url(assets/red-ribbon.png) center 54% / cover no-repeat, #651E24;
+  border-top: 1px solid #B99A6570;
+  box-shadow: none;
+}
+body[data-province] .digital-feature-bar {
+  background: #3B0B1626;
+  border: 1px solid #B99A6570;
+  border-radius: 4px;
+  box-shadow: none;
+}
+body[data-province] .digital-feature-bar > button {
+  background: transparent;
+  border: 0;
+  border-right: 1px solid #B99A6555;
+  color: #E6C98B;
+  font-family: SimHei, 'Heiti SC', 'Microsoft YaHei', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: .04em;
+}
+body[data-province] .digital-feature-bar > button:last-child { border-right: 0; }
+body[data-province] .digital-feature-bar > button.active {
+  background: #76252DCC;
+  box-shadow: inset 0 0 0 1px #D4B16F80;
+  color: #FFE4A0;
+  font-weight: 700;
+}
+body[data-province] :is(h1, h2, h3, .archive-heading span, .city-index-section summary, .study-order-tools strong) {
+  color: #E6C98B;
+}
+body[data-province] .province-shape svg {
+  fill: #39D8FF0D;
+  stroke: #39D8FF;
+  filter: drop-shadow(0 0 3px #39D8FF80);
+}
+body[data-province] :is(.search-box, .catalog-filters select, .map-study-note textarea, .ex-dialog input,
+  .category-legend button:not(.active), .detail-facts, .stats-card, .source-warning,
+  .study-panel input, .study-panel select, .study-panel textarea, .study-search) {
+  background: var(--paper-deep);
+  color: var(--ink);
+  border-color: var(--panel-border);
+}
+body[data-province] .category-legend i { background-color: transparent; }
+body[data-province] .ex-record:hover:not(.active), body[data-province] .study-place.added {
+  background: #203651;
+}
+body[data-province] :is(.ex-record small, .ex-record em, .detail-facts, .detail-photo-credit,
+  .study-place-info em, .study-stop-badges [data-precision]) {
+  color: #B8C6D8;
+}
+body[data-province] :is(.detail-vr, .map-search-link, .detail-secondary, .quiet-button, .compare-action,
+  .dialog-close, .study-add, .study-drag-handle, .study-archive-close,
+  .study-order-tools button, .study-export-options button, .study-insertion,
+  .candidate-evidence summary, .data-source a, .photo-caption a, .source-warning a,
+  .archive-library-pages button, .detail-tabs button.active) {
+  color: #E6C98B;
+}
+body[data-province] :is(.total-card strong, .category-donut b, .ex-statistics strong,
+  .study-stop-heading > b, .study-route-stats b, .study-archive-location > b) {
+  color: var(--gold-light);
+}
+body[data-province] :is(.category-legend button.active, .catalog-tabs button.active,
+  .city-index button.active, .ex-record.active, .gold-action, .gold-button,
+  .study-stop.active) {
+  color: #F2F6FC;
+}
+body[data-province] .category-legend button.active :is(span, b),
+body[data-province] .ex-record.active :is(strong, small, em, span),
+body[data-province] .study-stop.active :is(strong, small, p, .study-stop-badges) {
+  color: #F2F6FC;
+}
+body[data-province] .study-primary { color: #F2F6FC !important; }
+body[data-province] .ex-map {
+  --muted: #A7B7CB;
+  background: #0F1A30;
+  border-color: #39D8FF55;
+}
+body[data-province] :is(.map-tools button, .ex-map-message, .location-context,
+  .maplibregl-ctrl-group, .ex-map .maplibregl-ctrl-scale, .ex-map .maplibregl-ctrl-attrib,
+  .map-legend, .gis-city-name, .study-map-legend) {
+  background: #0F1A30E6;
+  border-color: #39D8FF38;
+}
+/* Illuminate the main exhibition frames and their smaller controls. */
+body[data-province] .ex-layout :is(.ex-catalog, .ex-map, .province-stats) {
+  border-color: var(--frame-blue);
+  box-shadow: 0 0 8px #39D8FF70, 0 0 22px #39D8FF29, inset 0 0 12px #39D8FF0D;
+}
+body[data-province] .ex-layout :is(.category-legend button, .search-box, .catalog-filters select,
+  .detail-facts, .catalog-pagination button, .city-index button, .stats-card,
+  .map-tools button, .ex-map-message, .location-context, .maplibregl-ctrl-group) {
+  border-color: var(--frame-control-border);
+  box-shadow: var(--frame-control-glow);
+}
+body[data-province] .ex-layout .map-legend {
+  border: 1px solid var(--frame-control-border);
+  box-shadow: var(--frame-control-glow);
+}
+body[data-province] .ex-layout :is(.legend-section > .section-heading, .city-index-section,
+  .catalog-title, .archive-heading, .detail-tabs) {
+  border-color: #39D8FF70;
+}
+body[data-province] .ex-layout .detail-tabs button.active {
+  border-bottom-color: var(--frame-blue);
+  box-shadow: 0 3px 5px -3px #39D8FFCC;
+}
+body[data-province] .ex-layout :is(.category-legend button:hover, .category-legend button.active,
+  .city-index button:hover, .city-index button.active, .ex-record:hover, .ex-record.active,
+  .map-tools button:hover, .map-tools button.active, .search-box:focus-within,
+  .catalog-filters select:focus-visible) {
+  border-color: #7DE8FF;
+  box-shadow: 0 0 8px #39D8FF80, inset 0 0 8px #39D8FF1A;
+}
+body[data-province] .ex-layout :is(button, a, input, select, textarea):focus-visible {
+  outline-color: var(--frame-blue);
+}
+body[data-province] ::selection { color: #F2F6FC; background: #76252D; }
+
+/* Keep both ribbon bands at 75% of the enlarged navigation height. */
+body[data-province] .ex-header {
+  height: 87px;
+  min-height: 87px;
+}
+body[data-province] .ex-layout { height: calc(100svh - 237px); min-height: 750px; }
+body[data-province] .digital-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  row-gap: 10px;
+  min-height: 150px;
+  padding-block: 15px 27px;
+}
+body[data-province] .digital-feature-bar {
+  min-width: 0;
+  min-height: 66px;
+  align-items: stretch;
+}
+body[data-province] .digital-feature-bar > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+body[data-province] .ex-statistics { padding-top: 12px; background: transparent; border: 0; }
+@media (max-width: 1150px) {
+  body[data-province] .ex-layout { height: auto; min-height: 0; }
+  body[data-province] .digital-feature-bar > button { font-size: 14px; padding-inline: 12px; }
+}
+@media (max-width: 700px) {
+  body[data-province] .ex-header {
+    height: auto;
+    min-height: 132px;
+    align-content: center;
+    row-gap: 9px;
+    padding-block: 18px;
+  }
+  body[data-province] .digital-footer { min-height: 296px; }
+  body[data-province] .ex-statistics { padding: 18px; row-gap: 33px; }
+  body[data-province] :is(.ex-header, .digital-footer) { background-size: auto, auto 340%, auto; }
+  body[data-province] .ex-map { scroll-margin-top: 140px; }
 }

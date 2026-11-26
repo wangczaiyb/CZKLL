@@ -18,7 +18,7 @@ function selectRecord(id, scroll=false) {
   if(window.speechSynthesis) speechSynthesis.cancel();
   const photo=HeritageImages.get(r);
   const image = photo ? `<div class="detail-image"><img data-image-asset="${esc(photo.key)}" src="${photo.src}" alt="${esc(photo.caption)}" tabindex="0" role="button" aria-label="放大遗址资料影像"><span class="image-credit">${esc(photo.caption)} · <a href="${esc(photo.source)}" target="_blank" rel="noopener">${esc(photo.credit)} ↗</a></span></div>` : '';
-  $('detail').innerHTML=image+`<div class="detail-body"><div class="detail-meta"><span>${esc(r.region)}</span><span>档案 ${esc(r.serial)}</span></div><h2>${esc(r.name)}</h2><p class="address">⌖ ${esc(r.address || '台账未提供地址')}</p><span class="tag">${esc(r.kind || '未分类')}</span><span class="tag">${esc(r.level || '级别未填写')}</span><p class="story">${esc(r.background || '该记录未提供历史背景，可依据台账地址进一步查阅。')}</p><span class="tag">${esc(r.status || '台账未填写核实状态')}</span><p class="source-row">来源 · ${r.source===0?'总台账':'市县级以上台账'}<br>${esc(r.sheet)} · Excel 第 ${r.row} 行</p><div class="detail-actions"><button id="saveRecord" class="${saved.has(id)?'saved':''}">${saved.has(id)?'✓ 已加入寻访':'＋ 加入寻访'}</button><button id="speakRecord">◉ 语音讲解</button><button id="mapSearch">地址检索 ↗</button></div></div>`;
+  $('detail').innerHTML=image+`<div class="detail-body"><div class="detail-meta"><span>${esc(r.region)}</span><span>档案 ${esc(r.serial)}</span></div><h2>${esc(r.name)}</h2><p class="address">⌖ ${esc(r.address || '台账未提供地址')}</p><span class="tag">${esc(r.kind || '未分类')}</span><span class="tag">${esc(r.level || '级别未填写')}</span><p class="story">${esc(r.background || '该记录未提供历史背景，可依据台账地址进一步查阅。')}</p><span class="tag">${esc(r.status || '台账未填写核实状态')}</span><p class="source-row">来源 · ${esc(r.sourceLabel || '终稿台账')}<br>${esc(r.sheet)} · Excel 第 ${r.row} 行</p><div class="detail-actions"><button id="saveRecord" class="${saved.has(id)?'saved':''}">${saved.has(id)?'✓ 已加入寻访':'＋ 加入寻访'}</button><button id="speakRecord">◉ 语音讲解</button><button id="mapSearch">地址检索 ↗</button></div></div>`;
   const picture=$('detail').querySelector('[data-image-asset]');
   picture?.addEventListener('click',()=>HeritageImages.enlarge(r));
   picture?.addEventListener('keydown',event=>{
@@ -44,7 +44,7 @@ function renderList() {
   if(window.updateArchiveMap) window.updateArchiveMap();
   $('resultCount').textContent=`${items.length} 条记录`;
   $('savedCount').textContent=records.filter(record=>saved.has(record.id)).length;
-  $('results').innerHTML=items.length ? items.slice(state.page*30,(state.page+1)*30).map(r=>`<button class="record ${state.selected===r.id?'selected':''}" data-id="${esc(r.id)}"><span class="record-name">${esc(r.name)}</span><small><span class="record-tag">${r.source===0?'总台账':'市县级以上'}</span>${esc(r.region)}</small></button>`).join('') : '<div class="empty-results">没有匹配的记录。<br>试试其他关键词或重置筛选。</div>';
+  $('results').innerHTML=items.length ? items.slice(state.page*30,(state.page+1)*30).map(r=>`<button class="record ${state.selected===r.id?'selected':''}" data-id="${esc(r.id)}"><span class="record-name">${esc(r.name)}</span><small><span class="record-tag">${esc(r.sourceLabel || '终稿台账')}</span>${esc(r.region)}</small></button>`).join('') : '<div class="empty-results">没有匹配的记录。<br>试试其他关键词或重置筛选。</div>';
   $('pageLabel').textContent=`${state.page+1} / ${pages} 页`;
   $('prev').disabled=state.page===0;$('next').disabled=state.page===pages-1;
   $('provinceTabs').innerHTML=`<span class="current-province">${esc(pageProvince)}全部档案</span><span class="province-total">${records.length} 条</span>`;

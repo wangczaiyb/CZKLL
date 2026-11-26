@@ -1,4 +1,22 @@
 /* Shared navigation for the home, regional maps and legacy archive links. */
+/* Fine, flat gold threads sit over the existing silk without covering controls. */
+.museum-header, .ex-header, body[data-province] .digital-footer { isolation: isolate; }
+body[data-province] .digital-footer { position: relative; }
+.museum-header::after, .ex-header::after, body[data-province] .digital-footer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(assets/ribbon-matte-gold.svg) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+body[data-province] .digital-footer::after { transform: scaleX(-1); }
+@media (max-width: 700px) {
+  .museum-header::after, .ex-header::after, body[data-province] .digital-footer::after {
+    background-size: auto 100%;
+    opacity: .75;
+  }
+}
 .site-logo {
   display: block;
   width: 168px;

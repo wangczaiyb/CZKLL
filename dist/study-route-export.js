@@ -37,6 +37,11 @@
     });
     return '\ufeff'+[headers.map(cell).join(','),...rows].join('\r\n');
   }
+  function drawStar(context,x,y,radius) {
+    context.beginPath();
+    for(let index=0;index<10;index++){const angle=-Math.PI/2+index*Math.PI/5,length=index%2?radius*.44:radius,px=x+Math.cos(angle)*length,py=y+Math.sin(angle)*length;if(index)context.lineTo(px,py);else context.moveTo(px,py);}
+    context.closePath();context.fillStyle='#c63832';context.fill();context.strokeStyle='#ead8b2';context.lineWidth=1.2;context.lineJoin='round';context.stroke();
+  }
   function vectorImage(route,byId,catalog) {
     const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=1000;
     const context=canvas.getContext('2d');context.fillStyle='#0c1b2c';context.fillRect(0,0,1600,1000);
@@ -56,7 +61,7 @@
     }
     for(const segment of route.route_segments){if(!segment.geometry)continue;context.beginPath();segment.geometry.coordinates.forEach((point,index)=>{const p=xy(point);if(index)context.lineTo(...p);else context.moveTo(...p);});context.strokeStyle=segment.status==='road'?'#e9c483':'#a0b6c8';context.lineWidth=3;context.setLineDash(segment.status==='road'?[]:[9,6]);context.stroke();}
     context.setLineDash([]);
-    rows.forEach(({record,index})=>{const [x,y]=xy(StudyRoutes.point(record));context.beginPath();context.arc(x,y,rows.length>100?4:8,0,Math.PI*2);context.fillStyle='#e4bd74';context.fill();if(rows.length<=35||index===1||index===route.stop_ids.length){context.fillStyle='#f5e1b9';context.font='15px sans-serif';context.fillText(index+'. '+record.name.slice(0,22),x+12,y+4);}});
+    rows.forEach(({record,index})=>{const [x,y]=xy(StudyRoutes.point(record));drawStar(context,x,y,rows.length>100?6:12);if(rows.length<=35||index===1||index===route.stop_ids.length){context.fillStyle='#f5e1b9';context.font='15px sans-serif';context.fillText(index+'. '+record.name.slice(0,22),x+16,y+4);}});
     context.restore();return canvas;
   }
   async function png(route,byId,catalog,adapter) {
@@ -71,8 +76,8 @@
         for(const {record,index} of stops(route,byId)){
           const point=StudyRoutes.point(record);if(!point||!map.getBounds().contains(point))continue;
           const p=map.project(point);const x=p.x*scale,y=p.y*scale+105;
-          context.beginPath();context.arc(x,y,10,0,Math.PI*2);context.fillStyle='#d3ab61';context.fill();context.fillStyle='#172638';context.font='bold 12px sans-serif';context.textAlign='center';context.fillText(index,x,y+4);
-          if(route.stop_ids.length<=20){context.textAlign='left';context.fillStyle='#fff0c9';context.font='15px sans-serif';context.fillText(record.name.slice(0,20),x+14,y+5);}
+          drawStar(context,x,y,18);context.fillStyle='#fff4de';context.font='bold 11px sans-serif';context.textAlign='center';context.fillText(index,x,y+4);
+          if(route.stop_ids.length<=20){context.textAlign='left';context.fillStyle='#fff0c9';context.font='15px sans-serif';context.fillText(record.name.slice(0,20),x+22,y+5);}
         }
       }catch{canvas=null;}
     }

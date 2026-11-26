@@ -76,6 +76,7 @@ class ExhibitMap {
   prepareStyle(style) {
     for (const layer of style.layers) {
       const paint = layer.paint || {};
+      if (layer.type === 'background') paint['background-color'] = EXHIBIT_DESIGN.colors.background;
       if (layer.id === 'natural_earth') paint['raster-opacity'] = .2;
       if (layer.type === 'symbol' && layer.layout?.['text-field']) {
         paint['text-color'] = '#39322F';
@@ -101,8 +102,8 @@ class ExhibitMap {
     map.addLayer({id: 'province-tint', type: 'fill', source: 'exhibit-province', paint: {'fill-color': '#24633A', 'fill-opacity': .42}}, firstLabel);
     map.addLayer({id: 'county-boundary', type: 'line', source: 'exhibit-counties', minzoom: 7, paint: {'line-color': '#c4ae7c', 'line-width': 0.65, 'line-opacity': 0.6}});
     map.addLayer({id: 'city-boundary', type: 'line', source: 'exhibit-cities', paint: {'line-color': '#E4D8C5', 'line-width': .8, 'line-opacity': .55, 'line-dasharray': [3, 2]}});
-    map.addLayer({id: 'province-glow', type: 'line', source: 'exhibit-province', paint: {'line-color': '#B99A65', 'line-width': 4, 'line-blur': 2, 'line-opacity': .14}});
-    map.addLayer({id: 'province-boundary', type: 'line', source: 'exhibit-province', paint: {'line-color': '#D4B16F', 'line-width': 1.6}});
+    map.addLayer({id: 'province-glow', type: 'line', source: 'exhibit-province', layout: {'line-join': 'round', 'line-cap': 'round'}, paint: {'line-color': EXHIBIT_DESIGN.colors.boundary, 'line-width': 10, 'line-blur': 4, 'line-opacity': .65}});
+    map.addLayer({id: 'province-boundary', type: 'line', source: 'exhibit-province', layout: {'line-join': 'round', 'line-cap': 'round'}, paint: {'line-color': EXHIBIT_DESIGN.colors.boundary, 'line-width': 2.2, 'line-opacity': 1}});
     map.addLayer({id: 'city-hover', type: 'fill', source: 'exhibit-cities', paint: {'fill-color': '#f0c478', 'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.18, 0]}});
     map.addSource('exhibit-city-labels', {type: 'geojson', data: {
       type: 'FeatureCollection', features: database.cities.features.filter(feature => feature.properties.centroid).map(feature => ({
