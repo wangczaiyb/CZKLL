@@ -138,12 +138,13 @@ body { background: #251d1a; color: var(--text); }
   font: 10px/1.5 'Microsoft YaHei', sans-serif;
   text-align: center;
 }
-.hero-pie-slice { cursor: pointer; transition: transform .18s ease, filter .18s ease; }
+.hero-pie-slice { cursor: pointer; transition: transform .18s ease, filter .18s ease; -webkit-tap-highlight-color: transparent; }
 .hero-pie-slice.is-active {
   transform: translate(var(--pie-hover-x), var(--pie-hover-y));
   filter: brightness(1.07) drop-shadow(0 4px 4px #170D1933);
 }
-.hero-pie-slice:focus-visible { outline: 2px solid #FFE4AD; outline-offset: 2px; }
+.hero-pie-slice:focus, .hero-pie-slice:focus-visible { outline: none; }
+.hero-pie-slice:focus-visible .hero-pie-top { stroke: #FFF0CE; stroke-width: 2.4px; }
 .hero-pie-percent {
   font: 700 18px/1 SimHei, 'Microsoft YaHei', sans-serif;
   text-anchor: middle;
