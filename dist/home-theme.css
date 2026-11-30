@@ -112,13 +112,24 @@ body { background: #251d1a; color: var(--text); }
 .province-entry-grid .region-card h3 { color: #d8c19b; border-left: 3px solid #a83b3e; padding-left: 10px; }
 .museum-footer { border-top-color: #8b3938; }
 /* Projected, extruded sectors show the real share of each province's records. */
-.museum-home .hero-pie-card { top: 22%; width: 292px; padding: 16px 18px; }
-.museum-home .hero-pie-card > .museum-eyebrow {
-  margin: -4px -6px 7px;
-  padding: 6px 3px;
-  font-size: 13px;
-  letter-spacing: 1px;
+.museum-home .hero-pie-card {
+  top: 22%; right: 2vw; width: 336px; padding: 18px 20px 16px;
+  border-color: #B69A673D; border-top: 2px solid #C5A26B;
+  border-radius: 8px;
+  background: linear-gradient(155deg, #512B2CF5, #342026F7 68%, #2D1C24F7);
+  box-shadow: 0 16px 38px #1A0B1426, inset 0 1px #F5DFAC0A;
 }
+.museum-home .hero-pie-card > .museum-eyebrow {
+  margin: 0 0 4px;
+  padding: 3px 0 12px;
+  background: transparent;
+  border-bottom: 1px solid #D3B57C24;
+  color: #F0D9AF;
+  font-size: 14px;
+  letter-spacing: 1.4px;
+  text-align: left;
+}
+.museum-home .hero-pie-card > .museum-eyebrow::before { content: ''; display: inline-block; width: 3px; height: 12px; margin-right: 10px; background: #D8AF65; vertical-align: -1px; }
 .hero-region-pie { margin: 0 0 4px; }
 .hero-region-pie svg { display: block; width: 100%; height: auto; overflow: visible; }
 .hero-region-pie figcaption {
@@ -130,56 +141,63 @@ body { background: #251d1a; color: var(--text); }
 .hero-pie-slice { cursor: pointer; transition: transform .18s ease, filter .18s ease; }
 .hero-pie-slice.is-active {
   transform: translate(var(--pie-hover-x), var(--pie-hover-y));
-  filter: brightness(1.12);
+  filter: brightness(1.07) drop-shadow(0 4px 4px #170D1933);
 }
 .hero-pie-slice:focus-visible { outline: 2px solid #FFE4AD; outline-offset: 2px; }
 .hero-pie-percent {
-  font: 700 17px/1 SimHei, 'Microsoft YaHei', sans-serif;
+  font: 700 18px/1 SimHei, 'Microsoft YaHei', sans-serif;
   text-anchor: middle;
   dominant-baseline: middle;
   pointer-events: none;
 }
-.museum-home .hero-pie-card .hero-total { padding: 2px 0 8px; gap: 7px; }
-.museum-home .hero-pie-card .hero-total strong { font-size: 34px; line-height: 1.15; }
-.museum-home .hero-pie-card .hero-total > span { font-size: 9px; }
-.museum-home .hero-pie-legend { display: flex; flex-direction: column; padding: 7px 0 0; gap: 1px; }
+.museum-home .hero-pie-card .hero-total { display: none; }
+.hero-pie-label-line { fill: none; stroke: #D8C5F2; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.hero-pie-percent-outside { fill: #F4E8FF; font-size: 18px; paint-order: stroke; stroke: #442624; stroke-width: 2px; stroke-linejoin: round; }
+.hero-pie-center { text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.hero-pie-center-count { fill: #F2DDB4; font: 34px/1 Georgia, serif; letter-spacing: .6px; }
+.hero-pie-center-caption { fill: #BFA98E; font: 12px/1.3 'Microsoft YaHei', sans-serif; letter-spacing: 1px; }
+.museum-home .hero-pie-legend { display: flex; flex-direction: column; border-top: 1px solid #D3B57C24; padding: 11px 0 0; gap: 2px; }
 .museum-home .hero-pie-legend a {
   display: grid;
-  grid-template-columns: 7px minmax(0, 1fr) auto 34px;
+  grid-template-columns: 8px minmax(0, 1fr) auto 42px;
   align-items: center;
-  gap: 6px;
-  padding: 5px 0;
+  gap: 5px 8px;
+  padding: 7px 0;
   border-radius: 3px;
-  font-size: 12px;
+  font-size: 13px;
 }
-.hero-pie-legend i { width: 7px; height: 7px; background: var(--pie-color); border-radius: 2px; }
+.museum-home .hero-pie-legend a::after { content: ''; grid-column: 2 / -1; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--pie-color) var(--pie-share), #E9D8BE12 var(--pie-share)); opacity: .8; }
+.hero-pie-legend i { width: 8px; height: 8px; background: var(--pie-color); border-radius: 2px; }
 .hero-pie-name { white-space: nowrap; }
-.museum-home .hero-pie-legend strong { font: 15px/1.25 Georgia, serif; white-space: nowrap; }
-.museum-home .hero-pie-legend small { font-size: 8px; padding-left: 2px; }
-.hero-pie-share { color: #C9AF94; font: 10px/1.4 'Microsoft YaHei', sans-serif; text-align: right; }
+.museum-home .hero-pie-legend strong { color: #EDD4AB; font: 20px/1.15 Georgia, serif; white-space: nowrap; }
+.museum-home .hero-pie-legend small { font-size: 9px; padding-left: 3px; }
+.hero-pie-share { color: #C9B597; font: 11px/1.4 'Microsoft YaHei', sans-serif; text-align: right; }
 .museum-home .hero-pie-legend a.is-active { background: #E8C57A12; color: #FFF0C8; }
 .hero-pie-legend a.is-active i { box-shadow: 0 0 7px var(--pie-color); }
-.museum-home .hero-pie-card .data-note { margin-top: 7px; font-size: 9px; }
+.museum-home .hero-pie-card .data-note { display: block; margin: 10px 0 0 auto; font-size: 10px; color: #C7AB7E; }
 @media (min-width: 701px) and (max-height: 850px) {
-  .museum-home .hero-pie-card { top: 16%; padding-block: 12px; }
-  .hero-region-pie svg { max-height: 136px; }
-  .museum-home .hero-pie-card .hero-total strong { font-size: 29px; }
-  .museum-home .hero-pie-legend a { padding-block: 3px; }
+  .museum-home .hero-pie-card { top: 14%; padding-block: 12px; }
+  .hero-region-pie svg { max-height: 152px; }
+  .museum-home .hero-pie-legend a { padding-block: 4px; }
+  .museum-home .hero-pie-legend strong { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-pie-slice { transition: none; }
 }
 @media (min-width: 1800px) {
   .hero-heading { top: 30px; }
-  .museum-home .hero-pie-card { width: 336px; }
+  .museum-home .hero-pie-card { width: 384px; }
+}
+@media (min-width: 1201px) and (max-width: 1500px) {
+  .museum-home .hero-pie-card { width: 316px; }
 }
 @media (min-width: 701px) and (max-width: 1200px) {
-  .museum-home .hero-pie-card { width: 256px; }
+  .museum-home .hero-pie-card { width: 284px; }
 }
 @media (max-width: 900px) {
   .hero-title-art { font-size: 68px; }
   .hero-heading { left: 23%; right: 23%; }
-  .museum-home .hero-pie-card { width: 228px; }
+  .museum-home .hero-pie-card { width: 252px; }
 }
 @media (max-width: 700px) {
   .hero-heading { top: 30px; left: 12px; right: 12px; }
@@ -202,8 +220,9 @@ body { background: #251d1a; color: var(--text); }
   .museum-home .hero-pie-card {
     top: 665px;
     width: auto;
+    right: 5vw;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     gap: 4px 12px;
     padding: 12px 14px;
   }
@@ -215,17 +234,15 @@ body { background: #251d1a; color: var(--text); }
     font-size: 11px;
     text-align: left;
   }
-  .hero-region-pie { grid-column: 1; grid-row: 2 / 4; align-self: center; margin: 0; }
-  .hero-region-pie svg { width: 112%; margin-inline: -6%; }
+  .hero-region-pie { grid-column: 1; grid-row: 2; align-self: center; margin: 0; }
+  .hero-region-pie svg { width: 118%; margin-inline: -9%; }
   .hero-region-pie figcaption { display: none; }
-  .museum-home .hero-pie-card .hero-total { grid-column: 2; grid-row: 2; padding: 0; justify-content: start; }
-  .museum-home .hero-pie-card .hero-total strong { font-size: 29px; }
-  .museum-home .hero-pie-card .hero-total > span { font-size: 8px; }
-  .museum-home .hero-pie-legend { grid-column: 2; grid-row: 3; padding: 0; gap: 0; }
-  .museum-home .hero-pie-legend a { grid-template-columns: 6px minmax(0, 1fr) auto 29px; gap: 4px; padding: 3px 0; font-size: 10px; }
+  .hero-pie-percent-outside { font-size: 20px; }
+  .museum-home .hero-pie-legend { grid-column: 2; grid-row: 2; border: 0; padding: 0; gap: 0; }
+  .museum-home .hero-pie-legend a { grid-template-columns: 6px minmax(0, 1fr) auto 29px; gap: 3px 4px; padding: 3px 0; font-size: 10px; }
   .hero-pie-legend i { width: 6px; height: 6px; }
   .museum-home .hero-pie-legend strong { font-size: 12px; }
   .museum-home .hero-pie-legend small { display: none; }
   .hero-pie-share { font-size: 9px; }
-  .museum-home .hero-pie-card .data-note { grid-column: 1 / -1; grid-row: 4; justify-self: end; margin: 2px 0 0; font-size: 8px; }
+  .museum-home .hero-pie-card .data-note { grid-column: 1 / -1; grid-row: 3; justify-self: end; margin: 2px 0 0; font-size: 8px; }
 }
