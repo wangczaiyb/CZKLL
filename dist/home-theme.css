@@ -112,7 +112,7 @@ body { background: #251d1a; color: var(--text); }
 .province-entry-grid .region-card h3 { color: #d8c19b; border-left: 3px solid #a83b3e; padding-left: 10px; }
 .museum-footer { border-top-color: #8b3938; }
 /* Projected, extruded sectors show the real share of each province's records. */
-.museum-home .hero-pie-card { top: 22%; padding: 16px 18px; }
+.museum-home .hero-pie-card { top: 22%; width: 292px; padding: 16px 18px; }
 .museum-home .hero-pie-card > .museum-eyebrow {
   margin: -4px -6px 7px;
   padding: 6px 3px;
@@ -161,8 +161,8 @@ body { background: #251d1a; color: var(--text); }
 .hero-pie-legend a.is-active i { box-shadow: 0 0 7px var(--pie-color); }
 .museum-home .hero-pie-card .data-note { margin-top: 7px; font-size: 9px; }
 @media (min-width: 701px) and (max-height: 850px) {
-  .museum-home .hero-pie-card { top: 18%; padding-block: 12px; }
-  .hero-region-pie svg { max-height: 112px; }
+  .museum-home .hero-pie-card { top: 16%; padding-block: 12px; }
+  .hero-region-pie svg { max-height: 136px; }
   .museum-home .hero-pie-card .hero-total strong { font-size: 29px; }
   .museum-home .hero-pie-legend a { padding-block: 3px; }
 }
@@ -171,10 +171,15 @@ body { background: #251d1a; color: var(--text); }
 }
 @media (min-width: 1800px) {
   .hero-heading { top: 30px; }
+  .museum-home .hero-pie-card { width: 336px; }
+}
+@media (min-width: 701px) and (max-width: 1200px) {
+  .museum-home .hero-pie-card { width: 256px; }
 }
 @media (max-width: 900px) {
   .hero-title-art { font-size: 68px; }
   .hero-heading { left: 23%; right: 23%; }
+  .museum-home .hero-pie-card { width: 228px; }
 }
 @media (max-width: 700px) {
   .hero-heading { top: 30px; left: 12px; right: 12px; }
@@ -196,6 +201,7 @@ body { background: #251d1a; color: var(--text); }
   }
   .museum-home .hero-pie-card {
     top: 665px;
+    width: auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 4px 12px;
@@ -210,6 +216,7 @@ body { background: #251d1a; color: var(--text); }
     text-align: left;
   }
   .hero-region-pie { grid-column: 1; grid-row: 2 / 4; align-self: center; margin: 0; }
+  .hero-region-pie svg { width: 112%; margin-inline: -6%; }
   .hero-region-pie figcaption { display: none; }
   .museum-home .hero-pie-card .hero-total { grid-column: 2; grid-row: 2; padding: 0; justify-content: start; }
   .museum-home .hero-pie-card .hero-total strong { font-size: 29px; }
